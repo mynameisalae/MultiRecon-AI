@@ -1,0 +1,65 @@
+# MultiRecon AI Reconnaissance Report
+
+- Target: `{{ state.target }}`
+- Scope: `{{ state.scope | join(", ") }}`
+- Mode: `{{ state.mission_type }}`
+- Generated: `{{ generated_at }}`
+- Profile: `{{ state.metadata.profile }}`
+
+## Executive Summary
+
+- Completed agents: `{{ state.completed_agents | join(", ") if state.completed_agents else "none" }}`
+- Errors: `{{ state.errors | length }}`
+- OSINT IPs: `{{ state.osint_findings.ips | default([]) | length }}`
+- DNS subdomains: `{{ state.dns_findings.subdomains | default([]) | length }}`
+- Open ports: `{{ state.scanner_findings.open_ports | default([]) | length }}`
+- Correlated findings: `{{ state.correlations | length }}`
+
+## Correlated Findings
+
+{% for finding in state.correlations %}
+### {{ finding.title }}
+
+- Risk: `{{ finding.risk }}`
+- Recommendation: {{ finding.recommendation }}
+
+Evidence:
+{% for evidence in finding.evidence %}
+- {{ evidence }}
+{% endfor %}
+
+{% endfor %}
+
+## OSINT Findings
+
+- IPs: `{{ state.osint_findings.ips | default([]) | join(", ") }}`
+- Emails: `{{ state.osint_findings.emails | default([]) | join(", ") }}`
+- Technologies: `{{ state.osint_findings.technologies | default([]) | join(", ") }}`
+- CVEs: `{{ state.osint_findings.cves | default([]) | join(", ") }}`
+
+## DNS Findings
+
+- Subdomains: `{{ state.dns_findings.subdomains | default([]) | join(", ") }}`
+- Misconfigs: `{{ state.dns_findings.misconfigs | default([]) | join("; ") }}`
+
+## Scanner Findings
+
+{% for port in state.scanner_findings.open_ports | default([]) %}
+- {{ port.host }}:{{ port.port }}/{{ port.protocol }} {{ port.service }} {{ port.product | default("", true) }} {{ port.version | default("", true) }}
+{% else %}
+- No open ports recorded.
+{% endfor %}
+
+## Errors
+
+{% for error in state.errors %}
+- {{ error }}
+{% else %}
+- None
+{% endfor %}
+
+## Raw Mission State
+
+```json
+{{ state_json }}
+```

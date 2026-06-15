@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multirecon-ai"
+version = "0.1.0"
+description = "Multi-agent reconnaissance automation for authorized penetration testing engagements."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "agno>=1.7.0",
+  "langgraph>=0.2.0",
+  "python-dotenv>=1.0.1",
+  "jinja2>=3.1.4",
+  "weasyprint>=62.0",
+  "dnspython>=2.6.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.6",
+  "mypy>=1.10",
+]
+
+[project.scripts]
+multirecon = "multiRecon.main:sync_main"
+
+[tool.setuptools.packages.find]
+include = ["multiRecon*"]
+
+[tool.setuptools.package-data]
+multiRecon = ["reports/templates/*.j2"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+disallow_untyped_defs = true
